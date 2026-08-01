@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Resume Match · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Resume match</h1>
+  <p class="subtle">Upload your resume (or paste the text) to see which postings best match your skills.</p>
+</header>
+
+<div class="resume-upload-card">
+  <form method="post" enctype="multipart/form-data" class="auth-form">
+    {{ csrf_field() }}
+    <label>Upload a file (.pdf or .txt)
+      <input type="file" name="resume_file" accept=".pdf,.txt">
+    </label>
+    <p class="subtle" style="margin: 0;">— or —</p>
+    <label>Paste your resume text
+      <textarea name="resume_text" rows="6" placeholder="Paste your resume content here..."></textarea>
+    </label>
+    <button type="submit" class="btn-primary">Analyze resume</button>
+  </form>
+
+  {% if current_user.resume_skills %}
+  <div class="resume-skills">
+    <h4>Recognized skills</h4>
+    <div class="job-tags">
+      {% for skill in current_user.resume_skill_list() %}
+        <span class="tag skill-tag">{{ skill }}</span>
+      {% endfor %}
+    </div>
+    <p class="subtle">From {{ current_user.resume_filename or 'pasted text' }}, updated {{ current_user.resume_uploaded_at.strftime('%b %d, %Y') }}</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if matches %}
+<section style="margin-top: 32px;">
+  <div class="section-header"><h2>Best matches for you</h2></div>
+  <div class="job-grid">
+    {% for pct, job in matches %}
+    <article class="job-card">
+      <div class="job-card-top">
+        <div>
+          <span class="job-company">{{ job.company }}</span>
+          <h3 class="job-title">{{ job.title }}</h3>
+        </div>
+        <span class="match-badge match-{{ 'high' if pct >= 70 else 'mid' if pct >= 40 else 'low' }}">{{ pct }}%</span>
+      </div>
+      <div class="job-meta">
+        <span class="job-meta-item">📍 {{ job.location }}</span>
+      </div>
+      {% set missing = job.missing_skills(current_user.resume_skill_list()) %}
+      {% if missing %}
+      <p class="subtle" style="margin:0;">Missing: {{ missing | join(', ') }}</p>
+      {% endif %}
+      <div class="job-card-actions">
+        <a href="{{ job.apply_link }}" target="_blank" rel="noopener" class="btn-apply">Apply →</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% elif current_user.resume_skills %}
+<div class="empty-state" style="margin-top: 24px;"><p>No postings with recognizable skill mentions yet - try <a href="{{ url_for('new_job') }}">adding some postings</a>.</p></div>
+{% endif %}
+{% endblock %}

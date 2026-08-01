@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Add a job · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Add an internship posting</h1>
+  <p class="subtle">It'll be auto-categorized (SWE / AI / Cybersecurity / Data) based on the title and description.</p>
+</header>
+
+<div class="resume-upload-card">
+  <form method="post" class="auth-form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Company *
+        <input type="text" name="company" value="{{ form.get('company', '') }}" required maxlength="200" autofocus>
+      </label>
+      <label>Title *
+        <input type="text" name="title" value="{{ form.get('title', '') }}" required maxlength="300" placeholder="e.g. Machine Learning Software Engineer Intern">
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Location
+        <input type="text" name="location" value="{{ form.get('location', '') }}" maxlength="200" placeholder="City, State or Remote">
+      </label>
+      <label>Season
+        <input type="text" name="season" value="{{ form.get('season', 'Summer 2027') }}" maxlength="50">
+      </label>
+    </div>
+    <label>Apply link
+      <input type="url" name="apply_link" value="{{ form.get('apply_link', '') }}" maxlength="500" placeholder="https://...">
+    </label>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="5000" placeholder="Paste the role description - this is what drives auto-categorization and skill tags.">{{ form.get('description', '') }}</textarea>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="remote" {{ 'checked' if form.get('remote') }}>
+      This role is remote
+    </label>
+    <button type="submit" class="btn-primary">Add posting</button>
+  </form>
+</div>
+{% endblock %}

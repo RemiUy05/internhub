@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign up · InternHub{% endblock %}
+{% block auth_content %}
+<div class="auth-card auth-card-wide">
+  <div class="auth-brand">
+    <span class="brand-mark">IH</span>
+    <h1>Create your account</h1>
+  </div>
+  <form method="post" class="auth-form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Full name
+        <input type="text" name="name" required autofocus>
+      </label>
+      <label>Email
+        <input type="email" name="email" required>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>School
+        <input type="text" name="school" placeholder="e.g. UC Berkeley">
+      </label>
+      <label>Major
+        <input type="text" name="major" placeholder="e.g. Computer Science">
+      </label>
+      <label>Graduation year
+        <input type="number" name="grad_year" min="2025" max="2032" placeholder="2027">
+      </label>
+    </div>
+    <label>Password
+      <input type="password" name="password" required minlength="10">
+    </label>
+
+    <fieldset class="interests">
+      <legend>I'm interested in</legend>
+      <label class="check"><input type="checkbox" name="interests" value="swe" checked> Software Engineering</label>
+      <label class="check"><input type="checkbox" name="interests" value="ai" checked> AI / ML</label>
+      <label class="check"><input type="checkbox" name="interests" value="cyber" checked> Cybersecurity</label>
+      <label class="check"><input type="checkbox" name="interests" value="data" checked> Data Science</label>
+    </fieldset>
+
+    <button type="submit" class="btn-primary">Create account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

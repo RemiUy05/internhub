@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Profile · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Your profile</h1>
+</header>
+
+<div class="profile-card">
+  <p><strong>Name:</strong> {{ current_user.name }}</p>
+  <p><strong>Email:</strong> {{ current_user.email }}</p>
+
+  <form method="post" class="auth-form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>School
+        <input type="text" name="school" value="{{ current_user.school or '' }}">
+      </label>
+      <label>Major
+        <input type="text" name="major" value="{{ current_user.major or '' }}">
+      </label>
+      <label>Graduation year
+        <input type="number" name="grad_year" value="{{ current_user.grad_year or '' }}">
+      </label>
+    </div>
+
+    <fieldset class="interests">
+      <legend>I'm interested in</legend>
+      <label class="check"><input type="checkbox" name="interests" value="swe" {{ 'checked' if current_user.pref_swe }}> Software Engineering</label>
+      <label class="check"><input type="checkbox" name="interests" value="ai" {{ 'checked' if current_user.pref_ai }}> AI / ML</label>
+      <label class="check"><input type="checkbox" name="interests" value="cyber" {{ 'checked' if current_user.pref_cyber }}> Cybersecurity</label>
+      <label class="check"><input type="checkbox" name="interests" value="data" {{ 'checked' if current_user.pref_data }}> Data Science</label>
+    </fieldset>
+
+    <button type="submit" class="btn-primary">Save changes</button>
+  </form>
+</div>
+
+<div class="profile-card" style="margin-top: 20px;">
+  <h3 style="margin-bottom: 10px;">Email alerts</h3>
+  <p class="subtle">
+    Status: <strong>{{ 'Enabled' if current_user.email_alerts_enabled else 'Disabled' }}</strong>
+    {% if current_user.last_alert_at %} · last sent {{ current_user.last_alert_at.strftime('%b %d, %Y') }}{% endif %}
+  </p>
+  <div style="display:flex; gap:10px; margin-top:10px;">
+    <form method="post" action="{{ url_for('toggle_alerts') }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn-primary">{{ 'Disable alerts' if current_user.email_alerts_enabled else 'Enable alerts' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('send_test_alert') }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn-refresh">Send test digest now</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

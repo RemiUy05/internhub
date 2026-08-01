@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_job_card.html" import job_card with context %}
+{% block title %}Dashboard · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}</h1>
+  <p class="subtle">{{ total_jobs }} internships tracked across all sources.</p>
+</header>
+
+<section class="category-strip">
+  {% for code, label in labels.items() %}
+  <a href="{{ url_for('jobs', category=code) }}" class="category-pill category-pill-{{ code }}">
+    <span class="category-count">{{ counts[code] }}</span>
+    <span class="category-label">{{ label }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>Recommended for you</h2>
+    <a href="{{ url_for('jobs') }}" class="see-all">Browse all →</a>
+  </div>
+
+  {% if recommended %}
+  <div class="job-grid">
+    {% for job in recommended %}
+      {{ job_card(job, labels, saved_ids, none, current_user.resume_skill_list() if current_user.resume_skills else none) }}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No recommendations yet. <a href="{{ url_for('profile') }}">Set your interests</a> or <a href="{{ url_for('new_job') }}">add a posting</a> to get started.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Skill Trends · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Skill trends</h1>
+  <p class="subtle">Based on {{ total }} tracked postings — how often each skill appears in the title or description.</p>
+</header>
+
+<div class="trends-list">
+  {% for skill, pct in skill_percentages %}
+  <div class="trend-row">
+    <span class="trend-skill">{{ skill }}</span>
+    <div class="trend-bar-track">
+      <div class="trend-bar-fill" style="width: {{ pct }}%;"></div>
+    </div>
+    <span class="trend-pct">{{ pct }}%</span>
+  </div>
+  {% else %}
+  <div class="empty-state"><p>No data yet — <a href="{{ url_for('new_job') }}">add some postings</a> first.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

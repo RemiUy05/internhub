@@ -1,0 +1,62 @@
+{% macro job_card(job, labels, saved_ids, applied_ids=None, resume_skills=none) %}
+<article class="job-card">
+  <div class="job-card-top">
+    <div>
+      <a class="job-company" href="{{ url_for('company_page', company_name=job.company) }}">{{ job.company }}</a>
+      <h3 class="job-title">{{ job.title }}</h3>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:8px;">
+      {% if resume_skills %}
+        {% set pct = job.match_percent(resume_skills) %}
+        {% if pct is not none %}
+        <span class="match-badge match-{{ 'high' if pct >= 70 else 'mid' if pct >= 40 else 'low' }}">{{ pct }}%</span>
+        {% endif %}
+      {% endif %}
+      <form action="{{ url_for('unsave_job' if job.id in saved_ids else 'save_job', job_id=job.id) }}" method="post" class="save-form">
+        {{ csrf_field() }}
+        <button type="submit" class="heart-btn {{ 'saved' if job.id in saved_ids }}" title="{{ 'Unsave' if job.id in saved_ids else 'Save job' }}">
+          {{ '♥' if job.id in saved_ids else '♡' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="job-meta">
+    <span class="job-meta-item">📍 {{ job.location }}</span>
+    <span class="job-meta-item">🗓 {{ job.season }}</span>
+    <span class="job-meta-item job-meta-mono">posted {{ job.date_posted.strftime('%b %d') }}</span>
+  </div>
+
+  {% if job.categories %}
+  <div class="job-tags">
+    {% for c in job.category_list() %}
+      <span class="tag tag-{{ c }}">{{ labels[c] }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="job-card-actions">
+    {% if job.apply_link %}
+    <a href="{{ job.apply_link }}" target="_blank" rel="noopener noreferrer" class="btn-apply">Apply →</a>
+    {% else %}
+    <span class="subtle" style="font-size:12px;">No link provided</span>
+    {% endif %}
+    {% if applied_ids is not none %}
+      {% if job.id in applied_ids %}
+        <span class="applied-badge">✓ Applied</span>
+      {% else %}
+        <form action="{{ url_for('mark_applied', job_id=job.id) }}" method="post" class="hide-form">
+          {{ csrf_field() }}
+          <button type="submit" class="btn-hide">Hide · Applied</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    {% if job.created_by_id == current_user.id %}
+    <form action="{{ url_for('delete_job', job_id=job.id) }}" method="post" class="hide-form" onsubmit="return confirm('Remove this posting for everyone?');">
+      {{ csrf_field() }}
+      <button type="submit" class="btn-hide btn-delete" title="Remove this posting">✕</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}

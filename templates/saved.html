@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_job_card.html" import job_card with context %}
+{% block title %}Saved · InternHub{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Saved internships</h1>
+  <p class="subtle">{{ jobs|length }} saved</p>
+</header>
+
+{% if jobs %}
+<div class="job-grid">
+  {% set saved_ids = jobs | map(attribute='id') | list %}
+  {% for job in jobs %}
+    {{ job_card(job, labels, saved_ids, none) }}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>You haven't saved anything yet. Tap the ♡ on any job card to bookmark it here.</p>
+</div>
+{% endif %}
+{% endblock %}

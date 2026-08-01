@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_job_card.html" import job_card with context %}
+{% block title %}Browse Jobs · InternHub{% endblock %}
+{% block content %}
+<div class="jobs-layout">
+  <aside class="filters">
+    <form method="get" action="{{ url_for('jobs') }}">
+      <input type="text" name="q" value="{{ search }}" placeholder="Search title, company, keyword..." class="search-input">
+
+      <div class="filter-group">
+        <h4>Role</h4>
+        {% for code, label in labels.items() %}
+        <label class="check">
+          <input type="checkbox" name="category" value="{{ code }}" {{ 'checked' if code in selected_categories }}>
+          {{ label }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-group">
+        <h4>Location</h4>
+        <input type="text" name="location" value="{{ location }}" placeholder="City, state, or 'remote'">
+      </div>
+
+      <div class="filter-group">
+        <h4>Company</h4>
+        <input type="text" name="company" value="{{ company }}" placeholder="Search...">
+      </div>
+
+      <div class="filter-group">
+        <h4>Posted</h4>
+        <label class="check"><input type="radio" name="posted" value="" {{ 'checked' if not posted_within }}> Any time</label>
+        <label class="check"><input type="radio" name="posted" value="24h" {{ 'checked' if posted_within=='24h' }}> Last 24 hours</label>
+        <label class="check"><input type="radio" name="posted" value="week" {{ 'checked' if posted_within=='week' }}> Last week</label>
+        <label class="check"><input type="radio" name="posted" value="month" {{ 'checked' if posted_within=='month' }}> Last month</label>
+      </div>
+
+      <div class="filter-group">
+        <label class="check">
+          <input type="checkbox" name="hide_applied" value="1" {{ 'checked' if hide_applied }}>
+          Hide jobs I've applied to
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary btn-full">Apply filters</button>
+    </form>
+  </aside>
+
+  <section class="jobs-results">
+    <div class="section-header">
+      <h2>{{ jobs|length }} internship{{ 's' if jobs|length != 1 }}</h2>
+    </div>
+    {% if jobs %}
+    <div class="job-grid">
+      {% for job in jobs %}
+        {{ job_card(job, labels, saved_ids, applied_ids, current_user.resume_skill_list() if current_user.resume_skills else none) }}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No postings match those filters yet. Try widening your search, or <a href="{{ url_for('new_job') }}">add a posting</a>.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
